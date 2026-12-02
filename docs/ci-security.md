@@ -80,17 +80,17 @@ For the production variants, follow the separate [HTTPS reproduction steps](prod
 
 On 2026-10-31, npm reported 12 moderate dependency findings associated with one root advisory, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249). They originated from `minimatch` 10.2.6 in the ESLint/TypeScript lint dependency graph. The advisory describes potential denial of service from crafted glob patterns and is patched in 11.0.1. The current upstream consumers still request version 10.
 
-The frontend now pins `minimatch` 11.0.3 through an override limited to requests matching `^10.2.2`. The reviewed consumers in the committed lock are ESLint 10.13.0, `@eslint/config-array` 0.23.5, and `@typescript-eslint/typescript-estree` 8.72.1. The lock changes only minimatch and adds its `@isaacs/nonrecursive-glob-match` dependency. These are development dependencies and are not included in the built React assets.
+The frontend pins `minimatch` 11.0.9 through an override limited to requests matching `^10.2.2`. The reviewed consumers in the lock are ESLint, `@eslint/config-array`, and `@typescript-eslint/typescript-estree`; the override remains confined to development dependencies and is not included in the built React assets. The 11.0.9 update also refreshes `@isaacs/nonrecursive-glob-match`.
 
 Compatibility review covered the [version 11 changes](https://github.com/isaacs/minimatch/compare/v10.2.6...v11.0.1) and each installed consumer's call sites. They use `Minimatch.match()` or the `minimatch()` function; they do not use removed APIs such as `makeRe()`, `matchOne()`, or `AST`. Version 11 supports the project's Node 24 runtime. The lint regression check verifies that all 13 current TypeScript source/config files are discovered, build and coverage output stay ignored, and a TypeScript lint violation is reported. CI runs this check and `npm ls` on Linux; both also pass locally on Windows.
 
 A clean locked install, lint, typecheck, all 10 frontend tests, and the production asset build passed. The complete npm audit returned **zero vulnerabilities** on 2026-10-31. CI now rejects moderate advisories as well as high and critical ones.
 
-This major-version override is temporary; the compatibility review covers this repository's lint configuration. Review it after lint dependency or pattern changes, and check upstream adoption by **2026-11-07**. Remove it when upstream dependency ranges allow a patched release, regenerate the lock, and rerun the dependency tree check, lint regression check, tests, build, and audit. Review any new minimatch consumers before retaining the override.
+On 2026-12-02, the frontend lock was updated to address current advisories in `cross-spawn`, `minimatch`, and `ws`; npm audit then reported zero vulnerabilities. The major-version minimatch override was re-reviewed against this repository's lint configuration on that date. Review it after lint dependency or pattern changes and inspect any new consumers before retaining it.
 
 ### Bandit B104: development-container bind
 
-`backend/start_dev.py` has one targeted `# nosec B104` for the fixed `0.0.0.0` development bind. The process must accept requests from the frontend container. Compose publishes the API only to host loopback, and this entrypoint is not suitable for a public deployment. No other Bandit rule is disabled. Review this exception before any deployment or by **2026-11-30**, whichever comes first.
+`backend/start_dev.py` has one targeted `# nosec B104` for the fixed `0.0.0.0` development bind. The process must accept requests from the frontend container. Compose publishes the API only to host loopback, and this entrypoint is not suitable for a public deployment. No other Bandit rule is disabled. Reviewed 2026-12-02; review again before any deployment or by **2027-02-28**, whichever comes first.
 
 ## Review and merge settings
 
