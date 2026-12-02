@@ -22,14 +22,14 @@ The finalized plan's fifth stage adds validated Terraform for the optional ECS F
 
 ## Resource-specific scanner decisions
 
-These two inline exceptions expire on **2026-11-30** and must also be reviewed before any deployment. They apply only to the named resources. Other high/critical IaC findings fail CI.
+These two inline exceptions were reviewed on **2026-12-02** and now expire on **2027-02-28**. They apply only to the named resources and must be reviewed again before any deployment. Other high/critical IaC findings fail CI.
 
 | Check and resource | Reason, impact, and compensating controls |
 |---|---|
 | AVD-AWS-0053, aws_lb.application | The optional design deliberately includes an external HTTPS edge. The database and tasks remain private; no clients are allowed by default, and configured clients must be explicitly restricted. This does not establish that application images or operations are ready for public use. |
 | AVD-AWS-0132, aws_s3_bucket_server_side_encryption_configuration.access_logs | AWS ALB log delivery supports SSE-S3, so this bucket uses that encrypted-at-rest mode. Public access is blocked, ownership is enforced, transport is TLS-only, and version/retention controls apply. Application data, registry images, database storage, and CloudWatch logs use the customer-managed key. |
 
-The low-severity AWS-0089 finding for server access logging on the ALB log bucket remains visible. This bucket is already a log destination; logging it to itself risks recursive log growth. Separate data-event monitoring can be considered during the operational review. Review this finding before deployment or by **2026-11-30**.
+The low-severity AWS-0089 finding for server access logging on the ALB log bucket remains visible. This bucket is already a log destination; logging it to itself risks recursive log growth. Separate data-event monitoring can be considered during the operational review. Review this finding before deployment or by **2027-02-28**. AWS's current [ALB access-log requirements](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/enable-access-logging.html) confirm that S3-managed encryption (SSE-S3) is the only supported server-side encryption option for this destination.
 
 ## Limitations and prerequisites
 

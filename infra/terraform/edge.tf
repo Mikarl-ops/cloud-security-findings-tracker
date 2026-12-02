@@ -27,8 +27,8 @@ resource "aws_s3_bucket_versioning" "access_logs" {
 }
 
 # ALB log delivery supports SSE-S3 only. Private bucket, TLS-only access, and bounded retention apply.
-# Review before deployment or 2026-11-30; see docs/decisions/0003-optional-ecs-foundation.md.
-#trivy:ignore:AVD-AWS-0132:exp:2026-11-30
+# Reviewed 2026-12-02; review before deployment or 2027-02-28; see docs/decisions/0003-optional-ecs-foundation.md.
+#trivy:ignore:AVD-AWS-0132:exp:2027-02-28
 resource "aws_s3_bucket_server_side_encryption_configuration" "access_logs" {
   bucket = aws_s3_bucket.access_logs.id
   rule {
@@ -82,8 +82,8 @@ resource "aws_s3_bucket_policy" "access_logs" {
 }
 
 # Deliberate HTTPS edge with no clients allowed by default; only approved /24-or-narrower CIDRs can enter.
-# Review before deployment or 2026-11-30; see docs/decisions/0003-optional-ecs-foundation.md.
-#trivy:ignore:AVD-AWS-0053:exp:2026-11-30
+# Reviewed 2026-12-02; review before deployment or 2027-02-28; see docs/decisions/0003-optional-ecs-foundation.md.
+#trivy:ignore:AVD-AWS-0053:exp:2027-02-28
 resource "aws_lb" "application" {
   name                       = local.name
   internal                   = false
