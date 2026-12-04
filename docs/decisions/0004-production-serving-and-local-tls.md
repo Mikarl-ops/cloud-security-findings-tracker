@@ -9,7 +9,7 @@ Continue the optional ECS preparation by implementing the image contract from AD
 
 ## Serving and trust decisions
 
-- The API uses Gunicorn 26.2.0 with two synchronous workers, a loopback bind on 8000, bounded worker lifetime/timeouts, and secure temporary-file APIs. It runs as UID/GID 10001. Production dependencies are fully version-pinned separately from the development lock; wheels and the package are installed before pip/build tools are removed from the runtime image.
+- The API uses Gunicorn 27.0.1 with two synchronous workers, a loopback bind on 8000, bounded worker lifetime/timeouts, and secure temporary-file APIs. It runs as UID/GID 10001. Production dependencies are fully version-pinned separately from the development lock; wheels and the package are installed before pip/build tools are removed from the runtime image.
 - The frontend builds with the existing locked Node/Vite dependencies, then copies only compiled assets into an Alpine Nginx runtime. Node, npm, and source files are absent from that runtime. Nginx runs as UID/GID 10001 on 8080, stores configuration/PID/temp files under /tmp, and uses a dedicated /healthz process probe.
 - Production startup requires Secure cookies, an explicit lowercase APP_HOST without a port, and a PostgreSQL URL with sslmode=verify-full plus an existing absolute CA file. The image contains a checksum-reviewed public RDS CA snapshot; the test uses an ephemeral local CA mounted separately. No TLS-verification bypass is provided.
 - Proxy trust is specific to ALB -> frontend -> API. The API accepts only a loopback peer, trusts two tail X-Forwarded-For hops and one normalized scheme, and ignores forwarded host/port/prefix. The frontend accepts only the reviewed hostname for application routes, appends its proxy peer to the client chain, and normalizes HTTPS. ALB security-group restrictions remain essential: arbitrary clients must never reach the frontend directly. Re-review the hop count before adding another proxy.
@@ -41,6 +41,6 @@ No AWS IAM or RDS runtime behavior, live certificate/DNS, real user data, or bro
 
 - [Flask production deployment](https://flask.palletsprojects.com/en/stable/deploying/)
 - [Flask proxy trust](https://flask.palletsprojects.com/en/stable/deploying/proxy_fix/)
-- [Gunicorn release source](https://github.com/benoitc/gunicorn/tree/26.2.0)
+- [Gunicorn release source](https://github.com/benoitc/gunicorn/tree/27.0.1)
 - [Nginx proxy header behavior](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
 - [PostgreSQL privileges](https://www.postgresql.org/docs/18/ddl-priv.html)
