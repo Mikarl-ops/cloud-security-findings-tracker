@@ -1,6 +1,6 @@
 # Threat model
 
-**Status:** Local API/session controls, plain-text UI rendering, automated quality/security checks, and non-root container execution are implemented. Deployment controls and AWS remain later work. Thresholds and remaining findings are recorded in the [CI policy](ci-security.md).
+**Status:** Local API/session controls, plain-text UI rendering, automated quality/security checks, and non-root execution are implemented. Production serving variants add verified database TLS, explicit host/proxy trust, browser headers, and restricted-runtime integration checks. The optional AWS configuration is tested with mocked plans; live cloud controls remain untested. See [CI policy](ci-security.md).
 
 ## Scope
 
@@ -47,7 +47,7 @@ The browser, request parameters, finding text, notes, and session cookie are unt
 | SQL injection or malformed input | Data exposure, modification, or service failure | Use SQLAlchemy parameterized queries; validate type, length, enum, time ranges, pagination, and JSON size; reject unsupported content types and oversized bodies | API validation and database integration tests |
 | Resource exhaustion | Slow queries, large responses, or login flood | Bounded page size (maximum 100), bounded request body (16 KiB), bounded note length (4,000 characters), database timeouts, login throttling, and rate limits at the edge if public | Limit-boundary tests and load limits reviewed before deployment |
 | Audit history tampering or misleading records | Loss of investigation accountability | Write finding changes and audit events in one transaction; do not expose update/delete routes for audit events; runtime database role receives read/insert only for audit records; record actor, time, event type, finding ID, and safe changed fields | Tests verify rollback on audit failure and reject audit mutation |
-| Secret or sensitive telemetry leakage | Account compromise or privacy harm | .env is ignored; no secret defaults; full-history Gitleaks scan with redacted output; only synthetic records are accepted; do not log credentials, session IDs, note bodies, or raw request bodies | CI secret scan and tracked-file validation; detailed logging review remains release work |
+| Secret or sensitive telemetry leakage | Account compromise or privacy harm | .env is ignored; no secret defaults; full-history Gitleaks scan with redacted output; only synthetic records are accepted; do not log credentials, session IDs, note bodies, or raw request bodies | CI secret scan, tracked-file validation, and a failed-write test that checks logs and responses for sensitive values |
 | Misleading synthetic alert presented as real | Incorrect security conclusions | Label the environment and sample records synthetic; document data provenance and limitations; no claims of production detection | README and sample-data review |
 
 ## Data-handling rules
@@ -55,7 +55,7 @@ The browser, request parameters, finding text, notes, and session cookie are unt
 - Seed data must be fabricated and clearly labeled synthetic. Never copy real CloudTrail, GuardDuty, identity, or incident records.
 - Findings and notes are plain text; no HTML or Markdown rendering is accepted in the first version.
 - Logs may include request ID, actor ID, operation, object ID, status code, and duration. Do not log passwords, cookies, session tokens, note contents, database URLs, or secret values.
-- Errors exposed to clients are generic and structured; stack traces and SQL messages stay in server logs.
+- API errors use structured responses with a request ID. The application error handler logs that ID, the registered endpoint, and the exception type. It omits exception messages and tracebacks because driver and validation errors can include sensitive values.
 - A retention period for findings, notes, audit events, and session rows must be agreed before any real deployment.
 
 ## Residual risks and follow-up
@@ -64,8 +64,10 @@ The browser, request parameters, finding text, notes, and session cookie are unt
 - The application has no independent security boundary between two customer organizations; multi-tenancy is explicitly excluded.
 - A local single-node database is not a production backup or availability strategy.
 - Login throttling uses the server-observed remote address; any reverse-proxy deployment must define and test trusted-proxy handling before relying on the address in rate-limit keys.
-- Automated scans cover known advisories and specific code patterns, not all vulnerabilities. The temporary minimatch compatibility override and the development-bind exception require the dated follow-ups in the [CI policy](ci-security.md). Optional AWS IAM/network design, production container review, and operational alerting remain later work.
-- No application in this milestone is suitable for public exposure. Public deployment requires the complete authentication, authorization, CSRF, TLS, logging, rate-limit, secret, and operational controls to be implemented and reviewed.
+- Automated scans cover known advisories and specific code patterns, not all vulnerabilities. The minimatch compatibility override, development-bind exception, and resource-specific IaC exceptions require the dated follow-ups in the [CI policy](ci-security.md). Terraform describes AWS IAM/network boundaries; their live behavior, production images, and operational alerts still require review and evidence.
+- The development images remain unsuitable for public exposure. Production serving and database restrictions are implemented and exercised locally, but their live network, permissions, certificate/DNS, rotation, cost, and operational behavior still require the [deployment review](deployment.md). ALB-to-frontend traffic is private HTTP, and both application containers share one task trust boundary. Adding proxies or exposing the frontend directly invalidates the reviewed header-trust assumptions.
+- Terraform's deployment flag is an accidental-use guard, not an authorization mechanism. Defaults reject provisioning and task activation; all CI tests use a mocked AWS provider. Operators still require explicit owner approval and least-privilege access before live work.
+- Terraform state and plans are sensitive metadata. Secret values remain outside this configuration, local state/variables are ignored and rejected by tracked-file validation, and secure remote state remains a deployment prerequisite. Retained encrypted snapshots require retaining the KMS key and recovery access; prevent_destroy deliberately blocks an unreviewed full teardown.
 
 ## References
 
