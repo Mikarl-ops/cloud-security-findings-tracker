@@ -2,7 +2,7 @@
 
 ## Current state
 
-All dependency PRs reviewed in this project are merged. GitHub had no open dependency PRs or remote branches on 2026-12-11. The current baseline is `main` at [`d09c4d8`](https://github.com/Mikarl-ops/cloud-security-findings-tracker/commit/d09c4d8e5ab69d5608fa83b56280ba9978f8d346).
+All dependency PRs reviewed in this project are merged. GitHub had no open dependency PRs or remote branches on 2026-12-11. The dependency baseline reviewed here is `main` at [`d09c4d8`](https://github.com/Mikarl-ops/cloud-security-findings-tracker/commit/d09c4d8e5ab69d5608fa83b56280ba9978f8d346), before the documentation-only PR #34.
 
 PRs [#5](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/5), [#6](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/6), [#7](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/7), [#8](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/8), [#9](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/9), [#19](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/19), [#21](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/21), and [#22](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/22) were merged on 2026-12-04. The subsequent update set and scanner audit fix were:
 
@@ -29,7 +29,7 @@ The scanner environment in `scripts/requirements-security.txt` pins CacheControl
 
 ## Follow-ups
 
-- The project `.nvmrc` specifies Node 24.22.1. The checked local installation was Node 24.11.0. jsdom 30 requires `^22.22.2 || ^24.15.0 || >=26.0.0`; update the local runtime before relying on local frontend test results. CI used a compatible Node 24 release.
+- The project `.nvmrc` specifies Node 24.22.1. The local installation was aligned from Node 24.11.0 to 24.22.1 on 2026-12-11. jsdom 30 requires `^22.22.2 || ^24.15.0 || >=26.0.0`; local frontend checks can now use the pinned runtime, though they have not been rerun as part of this update. CI used a compatible Node 24 release.
 - The browser walkthrough remains separate release work; the hosted Compose checks and Chromium walkthrough were performed in different environments. See the [release checklist](release-checklist.md).
 - Review the minimatch override after lint dependency or pattern changes.
 - Review the development-bind and Terraform scanner exceptions by 2027-02-28 or before live exposure, as applicable. See the [CI and security policy](ci-security.md).

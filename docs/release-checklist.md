@@ -4,9 +4,9 @@ The release candidate is a local portfolio demo for investigating synthetic clou
 
 ## Current dependency baseline
 
-As of 2026-12-11, `main` is at [`d09c4d8`](https://github.com/Mikarl-ops/cloud-security-findings-tracker/commit/d09c4d8e5ab69d5608fa83b56280ba9978f8d346). Dependency PRs #24, #25, #26, #27, #28, #29, #30, #31, and #32, plus the separate scanner audit fix [#33](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/33), were merged after passing all 11 required checks on refreshed PR heads. Current versions and the audit history are recorded in the [dependency review](dependency-review.md). There are no open dependency PRs.
+As of 2026-12-11, `main` is at [`9081fe7`](https://github.com/Mikarl-ops/cloud-security-findings-tracker/commit/9081fe7c3debb310c73fe9f44090a78d36cb574d). Dependency PRs #24, #25, #26, #27, #28, #29, #30, #31, and #32, plus the separate scanner audit fix [#33](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/33), were merged after passing all 11 required checks on refreshed PR heads. The dependency review update was merged in documentation-only PR #34. Current versions and the audit history are recorded in the [dependency review](dependency-review.md). There are no open dependency PRs.
 
-The project `.nvmrc` specifies Node 24.22.1. The local installation checked on 2026-12-11 was Node 24.11.0; update it before running the local frontend suite with jsdom 30. CI used a compatible runtime.
+The project `.nvmrc` specifies Node 24.22.1. The local installation was aligned to that version on 2026-12-11. Local frontend checks have not been rerun after the alignment. CI used a compatible runtime.
 
 ## Verification record
 
@@ -38,6 +38,6 @@ The hosted job exercises the README's Compose build and startup path. It supplie
 
 - The tracker uses synthetic findings in a single workspace with analyst and viewer roles. Live telemetry ingestion, automated response, multi-tenancy, and identity federation are outside the local demo's scope.
 - The PostgreSQL integration and Chromium walkthrough were verified separately. The local single-node setup does not provide production backup or availability guarantees.
-- The frontend dependency audit and required CI checks passed on the refreshed dependency PRs before merge. The local Node version still needs alignment with `.nvmrc` before local frontend verification.
+- The frontend dependency audit and required CI checks passed on the refreshed dependency PRs before merge. The local Node version now matches `.nvmrc`; rerun local frontend verification during the next release walkthrough.
 - The frontend dependency audit returned zero vulnerabilities after its 2026-12-02 lock refresh. Review the minimatch override after lint dependency or pattern changes. Review the development-bind and Terraform scanner exceptions by 2027-02-28 or before live exposure, as applicable. See the [CI and security policy](ci-security.md).
 - Optional AWS work requires separate approval and an account, region, budget, protected Terraform state, deployment roles, immutable images, live database identities, DNS and certificate validation, monitoring, and a teardown plan. See the [deployment prerequisites](deployment.md#prerequisites-before-live-aws-work).
