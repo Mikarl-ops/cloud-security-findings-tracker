@@ -1,17 +1,35 @@
-# Dependency review: 2026-11-01
+# Dependency review: 2026-12-11
 
-The five open Dependabot PRs were reviewed against `main` at `a1c641f`. Each PR changes only the frontend manifest and lock; all eleven checks passed at the head recorded below. These results apply to each upgrade independently. They do not establish that the combined upgrades work together. No dependency PR was merged during this review.
+## Current state
 
-| PR and reviewed head | Review | Recommendation |
+All dependency PRs reviewed in this project are merged. GitHub had no open dependency PRs or remote branches on 2026-12-11. The current baseline is `main` at [`d09c4d8`](https://github.com/Mikarl-ops/cloud-security-findings-tracker/commit/d09c4d8e5ab69d5608fa83b56280ba9978f8d346).
+
+PRs [#5](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/5), [#6](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/6), [#7](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/7), [#8](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/8), [#9](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/9), [#19](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/19), [#21](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/21), and [#22](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/22) were merged on 2026-12-04. The subsequent update set and scanner audit fix were:
+
+| PR | Update | Result |
 |---|---|---|
-| [#5](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/5), `3c7ebba` | jest-dom 6.9.1 -> 7.0.1 requires Node 22+ and `@testing-library/dom` >=10 <11. The locked DOM peer is present; CI uses Node 24.22.1. Existing imports use the Vitest entrypoint. Only this package version changes. | Ready for owner review. |
-| [#6](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/6), `2894f66` | globals 16.5.0 -> 17.13.0 changes lint environment definitions. This project uses the browser and Node sets; lint, discovery validation, and typecheck pass. Only this package version changes. | Ready for owner review. |
-| [#7](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/7), `cc58306` | jsdom 27.4.0 -> 30.1.3 updates its DOM/CSS, URL, and HTTP dependency graph. It requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`. CI's 24.22.1 satisfies this; the reviewed Windows installation, 24.11.0, does not. | Hold until the local runtime matches `.nvmrc`, then run the frontend suite locally. CI alone does not establish Windows compatibility. |
-| [#8](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/8), `b885a93` | Vite 7.3.7 -> 8.3.5 replaces Rollup/esbuild with Rolldown/Oxc and changes default browser targets. The existing React plugin explicitly supports Vite 8. The config uses no custom Rollup/esbuild hooks. Build, component tests, and Compose proxy/login smoke pass in CI. | Ready for owner review with the bundler change called out. A browser walkthrough remains release work. |
-| [#9](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/9), `7ef8fba` | react-refresh lint plugin 0.4.26 -> 0.5.7 switches to ESM/flat config and requires ESLint 9+. This project already uses ESM, flat config, and ESLint 10. It uses no renamed `customHOCs` option; its `allowConstantExport` setting still passes lint. Only this package version changes. | Ready for owner review. |
+| [#24](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/24) | `actions/setup-node` 7.1.0 → 7.2.0 | Merged; required checks passed. |
+| [#25](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/25) | `globals` 17.13.0 → 17.15.0 | Merged after the scanner lock audit issue was corrected; required checks passed. |
+| [#26](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/26) | `@testing-library/jest-dom` 7.0.1 → 8.0.0 | Merged; required checks passed. |
+| [#27](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/27) | `certifi` 2026.10.23 → 2026.11.20 | Merged; required checks passed. |
+| [#28](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/28) | `@types/react` 19.3.0 → 19.3.3 | Merged; required checks passed. |
+| [#29](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/29) | `PyYAML` 6.0.3 → 6.0.4 | Merged; required checks passed. |
+| [#30](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/30) | `CacheControl` 0.14.4 → 0.15.0 | Merged; required checks passed. |
+| [#31](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/31) | Vite 8.3.5 → 8.4.1 | Merged; required checks passed. |
+| [#32](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/32) | ESLint 10.13.0 → 10.16.0 | Merged; required checks passed. |
+| [#33](https://github.com/Mikarl-ops/cloud-security-findings-tracker/pull/33) | Scanner `filelock` 4.2.10 → 4.3.3 | Separate audit fix; merged with required checks passing. |
 
-Every proposed lock retains patched minimatch 11.0.3. npm's peer metadata normalization does not introduce unrelated package version changes in #5, #6, or #9. The larger dependency changes in #7 and #8 belong to their upgraded tooling.
+The repository requires checks against the current base. The PRs were refreshed and merged sequentially so earlier dependency changes stayed in the merge base for later PRs. Each refreshed PR passed all 11 required checks before it was merged.
 
-Before merging a dependency PR, refresh it against the latest main and require all checks again. Merge decisions remain with the owner; approval of today's infrastructure work is not approval to merge these PRs. After one merge, recheck the next PR rather than treating the independent results above as combined validation.
+## Current locked versions
 
-Sources reviewed: the PR diffs and exact locked manifests, [jest-dom release notes](https://github.com/testing-library/jest-dom/releases/tag/v7.0.1), [globals releases](https://github.com/sindresorhus/globals/releases), [jsdom releases](https://github.com/jsdom/jsdom/releases/tag/30.1.3), [Vite migration guide](https://vite.dev/guide/migration), and [react-refresh plugin changelog](https://github.com/ArnaudBarre/eslint-plugin-react-refresh/blob/main/CHANGELOG.md).
+The frontend lock currently includes jest-dom 8.0.0, globals 17.15.0, jsdom 30.1.3, Vite 8.4.1, ESLint 10.16.0, and `@types/react` 19.3.3. The `minimatch` override is 11.0.9, and `cross-spawn` is locked at 7.1.2.
+
+The scanner environment in `scripts/requirements-security.txt` pins CacheControl 0.15.0, certifi 2026.11.20, filelock 4.3.3, platformdirs 4.14.5, py-serializable 2.2.0, and PyYAML 6.0.4.
+
+## Follow-ups
+
+- The project `.nvmrc` specifies Node 24.22.1. The checked local installation was Node 24.11.0. jsdom 30 requires `^22.22.2 || ^24.15.0 || >=26.0.0`; update the local runtime before relying on local frontend test results. CI used a compatible Node 24 release.
+- The browser walkthrough remains separate release work; the hosted Compose checks and Chromium walkthrough were performed in different environments. See the [release checklist](release-checklist.md).
+- Review the minimatch override after lint dependency or pattern changes.
+- Review the development-bind and Terraform scanner exceptions by 2027-02-28 or before live exposure, as applicable. See the [CI and security policy](ci-security.md).
